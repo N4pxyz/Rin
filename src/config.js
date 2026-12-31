@@ -1,4 +1,4 @@
-export const VERSION = "1.0.2";
+export const VERSION = "1.0.3";
 
 export const CONFIG = {
   name: "Rin",
@@ -10,14 +10,9 @@ export const CONFIG = {
 export function getProviders(env) {
   return [
     {
-      name: "Torrentio",
-      manifestUrl: env.TORRENTIO_MANIFEST_URL || "",
-      enabled: Boolean(env.TORRENTIO_MANIFEST_URL)
-    },
-    {
-      name: "AuthorizedSource",
-      manifestUrl: env.AUTHORIZED_SOURCE_MANIFEST_URL || "",
-      enabled: env.AUTHORIZED_SOURCE_ENABLED === "true"
+      name: "TorrentsDB",
+      manifestUrl: env.TORRENTSDB_MANIFEST_URL || env.TORRENTIO_MANIFEST_URL || "",
+      enabled: Boolean(env.TORRENTSDB_MANIFEST_URL || env.TORRENTIO_MANIFEST_URL)
     }
   ].filter(provider =>
     provider.enabled && provider.manifestUrl
