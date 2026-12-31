@@ -6,16 +6,10 @@ export async function fetchProvider(provider, path, timeout) {
     .replace(/\/+$/, "");
 
   const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(),
-    timeout
-  );
+  const timer = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const target = new URL(
-      path,
-      base + "/"
-    );
+    const target = `${base}${path}`;
 
     const response = await fetch(target, {
       signal: controller.signal,
@@ -25,20 +19,34 @@ export async function fetchProvider(provider, path, timeout) {
       }
     });
 
-    if (!response.ok) return [];
+    if (!response.ok) {
+      return [{
+        name: `STATUS ${response.status}`,
+        description: `Diblokir / Gagal (${response.statusText})\nURL: ${target}`,
+        url: "https://example.com"
+      }];
+    }
 
     const data = await response.json();
 
-    if (!Array.isArray(data.streams)) {
-      return [];
+    if (!Array.isArray(data.streams) || data.streams.length === 0) {
+      return [{
+        name: "STATUS 200 (KOSONG)",
+        description: `Tidak diblokir, tapi 0 hasil untuk ID ini\nURL: ${target}`,
+        url: "https://example.com"
+      }];
     }
 
     return data.streams
       .map(item => normalizeItem(item, provider.name))
       .filter(Boolean);
 
-  } catch {
-    return [];
+  } catch (err) {
+    return [{
+      name: "ERROR KONEKSI",
+      description: String(err.message || err),
+      url: "https://example.com"
+    }];
   } finally {
     clearTimeout(timer);
   }
