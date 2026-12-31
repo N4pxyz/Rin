@@ -14,6 +14,7 @@ function getProviderBase(manifestUrl) {
 
   url.search = "";
   url.hash = "";
+
   url.pathname = url.pathname
     .replace(/\/manifest\.json\/?$/i, "")
     .replace(/\/+$/, "");
@@ -27,6 +28,9 @@ export async function fetchProvider(provider, path, timeout) {
   try {
     const base = getProviderBase(provider.manifestUrl);
     const target = `${base}${path}`;
+
+    console.log("[Rin] Provider:", provider.name);
+    console.log("[Rin] Target URL:", target);
 
     const controller = new AbortController();
 
@@ -42,23 +46,57 @@ export async function fetchProvider(provider, path, timeout) {
       }
     });
 
+    console.log("[Rin] HTTP status:", response.status);
+
     if (!response.ok) {
+      console.error(
+        "[Rin] Provider HTTP error:",
+        response.status,
+        response.statusText
+      );
       return [];
     }
 
     const data = await response.json();
 
+    console.log("[Rin] Response keys:", Object.keys(data || {}));
+    console.log(
+      "[Rin] Raw stream count:",
+      Array.isArray(data?.streams) ? data.streams.length : "Invalid streams"
+    );
+
     if (!data || !Array.isArray(data.streams)) {
+      console.error("[Rin] Invalid provider response format");
       return [];
     }
 
-    return data.streams
+    const normalized = data.streams
       .map(item => normalizeItem(item, provider.name))
       .filter(Boolean);
 
+    console.log("[Rin] Normalized stream count:", normalized.length);
+
+    if (data.streams.length > 0 && normalized.length === 0) {
+      console.error(
+        "[Rin] All streams failed normalization. First item:",
+        JSON.stringify(data.streams[0])
+      );
+    }
+
+    return normalized;
+
   } catch (err) {
+    console.error(
+      "[Rin] Fetch error:",
+      err?.name || "Error",
+      err?.message || String(err)
+    );
+
     return [];
+
   } finally {
-    if (timer) clearTimeout(timer);
+    if (timer) {
+      clearTimeout(timer);
+    }
   }
 }
