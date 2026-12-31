@@ -1,22 +1,16 @@
 {
   "id": "com.n4pxyz.rin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Rin",
   "description": "Rin Multi-Source Addon",
   "resources": [
-    "stream"
+    {
+      "name": "stream",
+      "types": ["movie", "series", "anime"],
+      "idPrefixes": ["tt", "tmdb", "kitsu", "anilist"]
+    }
   ],
-  "types": [
-    "movie",
-    "series",
-    "anime"
-  ],
-  "idPrefixes": [
-    "tt",
-    "tmdb",
-    "kitsu",
-    "anilist"
-  ],
+  "types": ["movie", "series", "anime"],
+  "idPrefixes": ["tt", "tmdb", "kitsu", "anilist"],
   "catalogs": []
 }
-
