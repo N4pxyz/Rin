@@ -49,20 +49,28 @@ export async function fetchProvider(provider, path, timeout) {
     console.log("[Rin] HTTP status:", response.status);
 
     if (!response.ok) {
-      console.error(
-        "[Rin] Provider HTTP error:",
-        response.status,
-        response.statusText
-      );
+      const retryAfter = response.headers.get("Retry-After");
+      const errorBody = await response.text();
+
+      console.error("[Rin] Provider HTTP error:", {
+        status: response.status,
+        statusText: response.statusText,
+        retryAfter,
+        body: errorBody.slice(0, 1000)
+      });
+
       return [];
     }
 
     const data = await response.json();
 
     console.log("[Rin] Response keys:", Object.keys(data || {}));
+
     console.log(
       "[Rin] Raw stream count:",
-      Array.isArray(data?.streams) ? data.streams.length : "Invalid streams"
+      Array.isArray(data?.streams)
+        ? data.streams.length
+        : "Invalid streams"
     );
 
     if (!data || !Array.isArray(data.streams)) {
@@ -86,11 +94,10 @@ export async function fetchProvider(provider, path, timeout) {
     return normalized;
 
   } catch (err) {
-    console.error(
-      "[Rin] Fetch error:",
-      err?.name || "Error",
-      err?.message || String(err)
-    );
+    console.error("[Rin] Fetch error:", {
+      name: err?.name || "Error",
+      message: err?.message || String(err)
+    });
 
     return [];
 
