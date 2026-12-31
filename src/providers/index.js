@@ -19,34 +19,20 @@ export async function fetchProvider(provider, path, timeout) {
       }
     });
 
-    if (!response.ok) {
-      return [{
-        name: `STATUS ${response.status}`,
-        description: `Diblokir / Gagal (${response.statusText})\nURL: ${target}`,
-        url: "https://example.com"
-      }];
-    }
+    if (!response.ok) return [];
 
     const data = await response.json();
 
-    if (!Array.isArray(data.streams) || data.streams.length === 0) {
-      return [{
-        name: "STATUS 200 (KOSONG)",
-        description: `Tidak diblokir, tapi 0 hasil untuk ID ini\nURL: ${target}`,
-        url: "https://example.com"
-      }];
+    if (!Array.isArray(data.streams)) {
+      return [];
     }
 
     return data.streams
       .map(item => normalizeItem(item, provider.name))
       .filter(Boolean);
 
-  } catch (err) {
-    return [{
-      name: "ERROR KONEKSI",
-      description: String(err.message || err),
-      url: "https://example.com"
-    }];
+  } catch {
+    return [];
   } finally {
     clearTimeout(timer);
   }
