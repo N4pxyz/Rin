@@ -1,4 +1,5 @@
-export const VERSION = "1.0.3";
+
+export const VERSION = "1.0.4";
 
 export const CONFIG = {
   name: "Rin",
@@ -8,13 +9,19 @@ export const CONFIG = {
 };
 
 export function getProviders(env) {
-  return [
-    {
+  const providers = [];
+
+  if (env.TORRENTSDB_MANIFEST_URL) {
+    providers.push({
       name: "TorrentsDB",
-      manifestUrl: env.TORRENTSDB_MANIFEST_URL || env.TORRENTIO_MANIFEST_URL || "",
-      enabled: Boolean(env.TORRENTSDB_MANIFEST_URL || env.TORRENTIO_MANIFEST_URL)
-    }
-  ].filter(provider =>
-    provider.enabled && provider.manifestUrl
-  );
+      manifestUrl: env.TORRENTSDB_MANIFEST_URL
+    });
+  } else if (env.TORRENTIO_MANIFEST_URL) {
+    providers.push({
+      name: "Torrentio",
+      manifestUrl: env.TORRENTIO_MANIFEST_URL
+    });
+  }
+
+  return providers;
 }
