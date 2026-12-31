@@ -1,9 +1,4 @@
-
 name = "rin"
 main = "src/worker.js"
 compatibility_date = "2026-12-31"
-
 workers_dev = true
-
-[vars]
-AUTHORIZED_SOURCE_ENABLED = "false"
