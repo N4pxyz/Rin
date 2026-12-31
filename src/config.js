@@ -1,5 +1,4 @@
-
-export const VERSION = "1.0.1";
+export const VERSION = "1.0.2";
 
 export const CONFIG = {
   name: "Rin",
@@ -8,10 +7,13 @@ export const CONFIG = {
   maxResults: 100
 };
 
-// Provider modular.
-// Hanya sumber dengan izin distribusi yang diaktifkan.
 export function getProviders(env) {
   return [
+    {
+      name: "Torrentio",
+      manifestUrl: env.TORRENTIO_MANIFEST_URL || "",
+      enabled: Boolean(env.TORRENTIO_MANIFEST_URL)
+    },
     {
       name: "AuthorizedSource",
       manifestUrl: env.AUTHORIZED_SOURCE_MANIFEST_URL || "",
