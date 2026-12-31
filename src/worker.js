@@ -1,20 +1,11 @@
-
+import MANIFEST from "../manifest.json" with {
+  type: "json"
+};
 import { VERSION, CONFIG, getProviders } from "./config.js";
 import { isSpam } from "./filters/spam.js";
 import { sortByQuality } from "./filters/quality.js";
 import { removeDuplicates } from "./filters/duplicate.js";
 import { fetchProvider } from "./providers/index.js";
-
-const MANIFEST = {
-  id: CONFIG.id,
-  version: VERSION,
-  name: CONFIG.name,
-  description: "Rin Multi-Source Addon",
-  resources: ["stream"],
-  types: ["movie", "series", "anime"],
-  idPrefixes: ["tt", "tmdb", "kitsu", "anilist"],
-  catalogs: []
-};
 
 const HEADERS = {
   "Access-Control-Allow-Origin": "*",
