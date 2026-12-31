@@ -9,19 +9,12 @@ export const CONFIG = {
 };
 
 export function getProviders(env) {
-  const providers = [];
-
-  if (env.TORRENTSDB_MANIFEST_URL) {
-    providers.push({
-      name: "TorrentsDB",
-      manifestUrl: env.TORRENTSDB_MANIFEST_URL
-    });
-  } else if (env.TORRENTIO_MANIFEST_URL) {
-    providers.push({
-      name: "Torrentio",
-      manifestUrl: env.TORRENTIO_MANIFEST_URL
-    });
+  if (!env.TORRENTSDB_MANIFEST_URL) {
+    return [];
   }
 
-  return providers;
+  return [{
+    name: "TorrentsDB",
+    manifestUrl: env.TORRENTSDB_MANIFEST_URL
+  }];
 }
