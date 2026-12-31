@@ -1,11 +1,17 @@
 import { normalizeItem } from "./adapter.js";
 
-async function requestStreams(base, path, providerName, timeout) {
+export async function fetchProvider(provider, path, timeout) {
+  const base = provider.manifestUrl
+    .replace(/\/manifest\.json\/?$/, "")
+    .replace(/\/+$/, "");
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const response = await fetch(`${base}${path}`, {
+    const target = `${base}${path}`;
+
+    const response = await fetch(target, {
       signal: controller.signal,
       headers: {
         "Accept": "application/json",
@@ -13,31 +19,37 @@ async function requestStreams(base, path, providerName, timeout) {
       }
     });
 
-    if (!response.ok) return [];
-    const data = await response.json();
-    if (!Array.isArray(data.streams)) return [];
+    const rawText = await response.text();
+
+    if (!response.ok) {
+      return [{
+        name: `HTTP ${response.status}`,
+        description: `Gagal dari ${provider.name}\nURL: ${target}\nRespon: ${rawText.slice(0, 150)}`,
+        url: "https://example.com"
+      }];
+    }
+
+    const data = JSON.parse(rawText);
+
+    if (!Array.isArray(data.streams) || data.streams.length === 0) {
+      return [{
+        name: "KOSONG (0 STREAM)",
+        description: `Status 200 OK tapi 0 hasil\nURL: ${target}\nRaw: ${rawText.slice(0, 150)}`,
+        url: "https://example.com"
+      }];
+    }
 
     return data.streams
-      .map(item => normalizeItem(item, providerName))
+      .map(item => normalizeItem(item, provider.name))
       .filter(Boolean);
-  } catch {
-    return [];
+
+  } catch (err) {
+    return [{
+      name: "ERROR",
+      description: String(err.message || err),
+      url: "https://example.com"
+    }];
   } finally {
     clearTimeout(timer);
   }
-}
-
-export async function fetchProvider(provider, path, timeout) {
-  const base = provider.manifestUrl
-    .replace(/\/manifest\.json\/?$/, "")
-    .replace(/\/+$/, "");
-
-  const animeMatch = path.match(/^\/stream\/anime\/(.+)$/i);
-  if (animeMatch) {
-    const animeRes = await requestStreams(base, path, provider.name, timeout);
-    if (animeRes.length > 0) return animeRes;
-    return requestStreams(base, `/stream/series/${animeMatch[1]}`, provider.name, timeout);
-  }
-
-  return requestStreams(base, path, provider.name, timeout);
 }
